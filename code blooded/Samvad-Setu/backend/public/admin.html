@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Samvad Setu | Admin Panel</title>
+    <h2>Samvad Setu Administration</h2>
+
+    <link rel="icon" href="/favicon.ico" />
+    <style>
+      :root {
+        --primary: #1e293b;
+        --secondary: #334155;
+        --accent: #3b82f6;
+        --bg: #f1f5f9;
+        --text: #111827;
+        --white: #fff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Roboto, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        overflow-x: hidden;
+      }
+
+      header {
+        background-color: var(--primary);
+        color: var(--white);
+        text-align: center;
+        padding: 1em 0;
+        font-size: 1.4rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        opacity: 0;
+        animation: fadeDown 1s ease forwards;
+        position: relative;
+      }
+
+      header h2 {
+        position: absolute;
+        left: 1em;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1rem;
+        margin: 0;
+        color: #cbd5e1;
+      }
+
+      @keyframes fadeDown {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      main {
+        display: flex;
+        height: calc(100vh - 70px);
+        animation: fadeIn 1s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* Sidebar */
+      .sec1 {
+        position: relative;
+        flex: 1;
+        background-color: var(--secondary);
+        color: var(--white);
+        padding: 1em;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1em;
+        min-width: 200px;
+        transition: 0.3s;
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        position: relative;
+      }
+
+      .sec1 button {
+        width: 100%;
+        padding: 0.9em;
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        background-color: var(--accent);
+        color: var(--white);
+        transition: all 0.3s ease;
+      }
+
+      .sec1 button:hover {
+        background-color: #2563eb;
+        transform: scale(1.05);
+        box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
+      }
+
+      .sec1 .logout {
+        position: absolute;
+        background-color: #dc2626;
+        width: 90%;
+        bottom: 5%;
+      }
+
+      .sec1 .logout:hover {
+        background-color: #b91c1c;
+        transform: scale(1.05);
+      }
+
+      /* Main Content */
+      .sec2 {
+        flex: 5;
+        background-color: var(--bg);
+        padding: 1.5em;
+        overflow-y: auto;
+      }
+
+      /* Issue Cards */
+      .container {
+        background-color: var(--white);
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        margin: 1.2em auto;
+        padding: 1.2em;
+        max-width: 1000px;
+        opacity: 0;
+        transform: translateY(30px);
+        animation: slideUp 0.6s ease forwards;
+      }
+
+      @keyframes slideUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .information {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1em;
+      }
+
+      .information img {
+        width: 25%;
+        object-fit: cover;
+        border-radius: 8px;
+        transition: transform 0.3s ease;
+      }
+
+      .information img:hover {
+        transform: scale(1.03);
+      }
+
+      .sec211 {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6em;
+      }
+
+      .profile {
+        font-weight: bold;
+        color: var(--accent);
+      }
+
+      .alignment {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 1em;
+      }
+
+      .details {
+        flex: 1;
+        min-width: 220px;
+      }
+
+      .description {
+        flex: 1;
+        background: #f8fafc;
+        padding: 0.8em;
+        border-radius: 6px;
+        font-size: 0.95rem;
+        transition: background 0.3s;
+      }
+
+      .description:hover {
+        background: #e2e8f0;
+      }
+
+      .datetime {
+        margin-top: 0.8em;
+        font-size: 0.9rem;
+        color: #6b7280;
+        text-align: right;
+      }
+
+      /* Action Buttons */
+      .action-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 1em;
+        margin-top: 0.8em;
+      }
+
+      .action-buttons button {
+        padding: 0.5em 1em;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        color: var(--white);
+        font-weight: 500;
+        transition: transform 0.3s, box-shadow 0.3s;
+      }
+
+      .accept {
+        background-color: #16a34a;
+      }
+
+      .reject {
+        background-color: #dc2626;
+      }
+
+      .accept:hover {
+        background-color: #15803d;
+        transform: scale(1.05);
+        box-shadow: 0 0 10px rgba(22, 163, 74, 0.4);
+      }
+
+      .reject:hover {
+        background-color: #b91c1c;
+        transform: scale(1.05);
+        box-shadow: 0 0 10px rgba(220, 38, 38, 0.4);
+      }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        main {
+          flex-direction: column;
+        }
+
+        header {
+          font-size: 1rem;
+        }
+
+        .sec1 {
+          display: grid;
+          grid-template-columns: 1fr 1fr 1fr;
+          min-width: 100%;
+          box-shadow: none;
+          border-bottom: 2px solid #e2e8f0;
+        }
+
+        .sec1 button {
+          width: 80%;
+          font-size: 0.9rem;
+        }
+
+        .sec1 .logout {
+          width: 25%;
+          right: 7.5%;
+          bottom: 11%;
+        }
+
+        .information img {
+          width: 100%;
+          height: auto;
+        }
+
+        .alignment {
+          flex-direction: column;
+        }
+
+        .details,
+        .description {
+          width: 100%;
+        }
+      }
+
+      @media (max-width: 550px) {
+        header {
+          font-size: 0.8rem;
+        }
+
+        header h2 {
+          font-size: 0.7rem;
+        }
+
+        .sec1 button {
+          font-size: 0.7rem;
+          width: 80%;
+        }
+      }
+
+      @media (max-width: 430px) {
+        header {
+          font-size: 0.6rem;
+        }
+
+        header h2 {
+          font-size: 0.5rem;
+        }
+      }
+
+      @media (max-width: 350px) {
+        header h2 {
+          font-size: 0.4rem;
+        }
+
+        .sec1 button {
+          width: 80%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h2 id="totalUsers">Total Users: --</h2>
+      🌆 Samvad Setu Admin Dashboard
+    </header>
+    <main>
+      <section class="sec1">
+        <button onclick="see('pending')">Pending</button>
+        <button onclick="see('accepted')">Approved</button>
+        <button onclick="see('rejected')">Rejected</button>
+        <button onclick="see('all')">All Posts</button>
+        <button onclick="see('searchUser')">Search Users</button>
+        <button class="logout" onclick="logout()">Logout</button>
+      </section>
+
+      <section class="sec2" id="contentArea"></section>
+    </main>
+
+    <script>
+      // ✅ Secure Admin Access using JWT
+      const token = localStorage.getItem("adminToken");
+
+      if (!token) {
+        window.location.replace("/registration");
+      } else {
+        // Verify token with backend
+        fetch("/api/admin/verify", {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+          .then((res) => {
+            if (!res.ok) throw new Error("Invalid or expired token");
+          })
+          .catch(() => {
+            localStorage.removeItem("adminToken");
+            window.location.replace("/registration");
+          });
+      }
+
+      function logout() {
+        localStorage.removeItem("adminToken");
+        window.location.href = "/registration";
+      }
+
+      // ✅ Disable back navigation
+      window.history.pushState(null, "", window.location.href);
+      window.onpopstate = function () {
+        window.history.pushState(null, "", window.location.href);
+      };
+
+      // ✅ Toggle between views
+      async function see(type) {
+        if (type === "searchUser") {
+          const content = document.getElementById("contentArea");
+          content.innerHTML = `
+                        <h2 style="text-align:center;">Search User</h2>
+                        <div style="text-align:center; margin: 1em;">
+                            <input type="text" id="searchName" placeholder="Enter name to search" 
+                                style="padding:0.5em; width:60%; border-radius:5px; border:1px solid #555;">
+                            <button onclick="searchUser()" 
+                                style="padding:0.5em 1em; border:none; border-radius:5px; background:#333; color:white; cursor:pointer;">
+                                Search
+                            </button>
+                        </div>
+                        <div id="searchResults" style="margin-top: 1em;"></div>
+                    `;
+          return;
+        }
+
+        const content = document.getElementById("contentArea");
+        content.innerHTML = `<p style="text-align:center;">Loading ${type} issues...</p>`;
+        try {
+          const response = await fetch("/api/issues", {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
+            },
+          });
+          const issues = await response.json();
+
+          let filteredIssues = [];
+
+          // ✅ Logic modification as per your requirement
+          if (type === "all") {
+            filteredIssues = issues.filter((i) => i.status === "accepted");
+          } else {
+            filteredIssues = issues.filter((i) => i.status === type);
+          }
+
+          if (filteredIssues.length === 0) {
+            content.innerHTML = `<p style="text-align:center;">No ${type} issues available.</p>`;
+            return;
+          }
+
+          displayIssues(filteredIssues, content, type);
+        } catch (err) {
+          console.error("Error fetching issues:", err);
+          content.innerHTML =
+            "<p style='text-align:center;'>Failed to load issues.</p>";
+        }
+      }
+
+      // ✅ Display issues in formatted cards
+      function displayIssues(issues, container, type) {
+        container.innerHTML = "";
+        issues.forEach((issue) => {
+          const div = document.createElement("div");
+          div.classList.add("container");
+          div.innerHTML = `
+                    <div class="information">
+                        <img src="${issue.photo}" alt="Issue Photo">
+                        <section class="sec211">
+                            <div class="profile">🟢 ${
+                              issue.username || "Unknown User"
+                            }</div>
+                            <div class="alignment">
+                                <div class="details">
+                                    <div class="location">📍 Location: ${
+                                      issue.location
+                                    }</div>
+                                    <div class="category">📂 Category: ${
+                                      issue.category
+                                    }</div>
+                                    <div class="issue">🛠️ Issue: ${
+                                      issue.issue
+                                    }</div>
+                                </div>
+                                <div class="description"><b>Description:</b> ${
+                                  issue.description
+                                }</div>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="datetime">📅 ${issue.date}</div>
+                    ${
+                      issue.status === "pending"
+                        ? `
+                        <div class="action-buttons">
+                            <button class="accept" onclick="updateStatus('${issue._id}', 'accepted')">Accept</button>
+                            <button class="reject" onclick="updateStatus('${issue._id}', 'rejected')">Reject</button>
+                        </div>
+                    `
+                        : ""
+                    }
+                `;
+          container.appendChild(div);
+        });
+      }
+
+      // ✅ Update issue status (Accept / Reject)
+      async function updateStatus(id, newStatus) {
+        if (!confirm(`Are you sure you want to mark this as ${newStatus}?`))
+          return;
+
+        try {
+          const response = await fetch(`/api/issues/${id}/status`, {
+            method: "PATCH",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ status: newStatus }),
+          });
+
+          const result = await response.json();
+          if (response.ok) {
+            alert(`Issue marked as ${newStatus}!`);
+            see("pending"); // refresh pending list
+          } else {
+            alert(result.message || "Failed to update status");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Error updating status.");
+        }
+      }
+
+      // ✅ Search users by name
+      async function searchUser() {
+        const name = document.getElementById("searchName").value.trim();
+        const resultsContainer = document.getElementById("searchResults");
+
+        if (!name) {
+          alert("Please enter a name to search!");
+          return;
+        }
+
+        resultsContainer.innerHTML = `<p style="text-align:center;">Searching for "${name}"...</p>`;
+
+        try {
+          const response = await fetch(
+            `/api/users/search?name=${encodeURIComponent(name)}`,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+          const users = await response.json();
+
+          if (users.length === 0) {
+            resultsContainer.innerHTML = `<p style="text-align:center;">No users found with name "${name}".</p>`;
+            return;
+          }
+
+          resultsContainer.innerHTML = "";
+          users.forEach((u) => {
+            const div = document.createElement("div");
+            div.classList.add("container");
+            div.innerHTML = `
+                <div class="information">
+                    <section class="sec211">
+                        <div class="profile" 
+                            style="color:blue; cursor:pointer; text-decoration:underline; font-weight:600;"
+                            onclick="loadUserIssues('${u.email}', '${u.name}')">
+                            👤 ${u.name}
+                        </div>
+                        <div>Email: ${u.email}</div>
+                        <div>City: ${u.city || "Not Provided"}</div>
+                    </section>
+                </div>
+                <div class="action-buttons">
+                    <button class="reject" onclick="blockUser('${
+                      u.email
+                    }')">Block User</button>
+                </div>
+            `;
+            resultsContainer.appendChild(div);
+          });
+
+          // Prepare issue container
+          if (!document.getElementById("userIssues")) {
+            const issuesContainer = document.createElement("div");
+            issuesContainer.id = "userIssues";
+            issuesContainer.style.marginTop = "2em";
+            resultsContainer.parentElement.appendChild(issuesContainer);
+          } else {
+            document.getElementById("userIssues").innerHTML = "";
+          }
+        } catch (err) {
+          console.error("Error searching users:", err);
+          resultsContainer.innerHTML = `<p style="text-align:center; color:red;">Failed to search users.</p>`;
+        }
+      }
+
+      // ✅ Load and display all issues for a specific user
+      async function loadUserIssues(email, name) {
+        const resultsContainer = document.getElementById("searchResults");
+        const container = document.getElementById("userIssues");
+
+        // Remove all other user cards except the clicked one
+        const allCards = resultsContainer.querySelectorAll(".container");
+        allCards.forEach((card) => {
+          const username = card
+            .querySelector(".profile")
+            .textContent.trim()
+            .replace("👤 ", "");
+          if (username !== name) {
+            card.remove(); // remove all others
+          }
+        });
+
+        container.innerHTML = `<p style="text-align:center;">Loading all issues posted by ${name}...</p>`;
+
+        try {
+          // ✅ Fetch all issues by user email
+          const res = await fetch(
+            `/api/issues/user/${encodeURIComponent(email)}`
+          );
+          const issues = await res.json();
+
+          if (issues.length === 0) {
+            container.innerHTML = `<p style="text-align:center;">No issues found for ${name}.</p>`;
+            return;
+          }
+
+          // ✅ Sort by newest first
+          issues.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+          // ✅ Title header + Back button
+          container.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="text-align:left; margin:0.5em 0; color:#333;">
+                    🧾 Issues reported by ${name}
+                </h3>
+                <button onclick="searchUser()" 
+                    style="padding:0.4em 1em; background:#333; color:#fff; border:none; border-radius:5px; cursor:pointer;">
+                    🔙 Back to Search
+                </button>
+            </div>
+        `;
+
+          // ✅ Create issue cards
+          issues.forEach((issue) => {
+            const div = document.createElement("div");
+            div.classList.add("container1");
+            div.style.background = "#f9f9f9";
+            div.style.border = "1px solid #ccc";
+            div.style.borderRadius = "10px";
+            div.style.margin = "15px auto";
+            div.style.padding = "15px";
+            div.style.width = "85%";
+            div.style.boxShadow = "0px 2px 6px rgba(0,0,0,0.1)";
+            div.innerHTML = `
+                <div class="information" style="display:flex; gap:15px;">
+                    <img src="${issue.photo}" alt="Issue Photo" 
+                         style="border-radius:8px; object-fit:cover;">
+                    <section class="sec211" style="flex:1;">
+                        <div><b>📍 Location:</b> ${issue.location}</div>
+                        <div><b>Category:</b> ${issue.category}</div>
+                        <div><b>Issue:</b> ${issue.issue}</div>
+                        <div><b>Status:</b> 
+                            <span style="color:${
+                              issue.status === "accepted"
+                                ? "green"
+                                : issue.status === "rejected"
+                                ? "red"
+                                : "orange"
+                            };">${issue.status}</span>
+                        </div>
+                        <div><b>Date:</b> ${issue.date}</div>
+                        <div style="margin-top:5px;"><b>Description:</b> ${
+                          issue.description
+                        }</div>
+                    </section>
+                </div>
+            `;
+            container.appendChild(div);
+          });
+
+          // ✅ Scroll smoothly to issues section
+          container.scrollIntoView({ behavior: "smooth" });
+        } catch (err) {
+          console.error("Error loading user issues:", err);
+          container.innerHTML = `<p style="text-align:center; color:red;">Error loading issues for ${name}.</p>`;
+        }
+      }
+
+      // ✅ Block user (delete user + their issues)
+      async function blockUser(email) {
+        if (!confirm(`Are you sure you want to block and delete ${email}?`))
+          return;
+
+        try {
+          const response = await fetch(
+            `/api/users/${encodeURIComponent(email)}`,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+              method: "DELETE",
+            }
+          );
+          const result = await response.json();
+
+          if (response.ok) {
+            alert(`User ${email} and all their issues deleted successfully.`);
+            searchUser(); // refresh list
+          } else {
+            alert(result.message || "Failed to delete user");
+          }
+        } catch (err) {
+          console.error("Error blocking user:", err);
+          alert("Error blocking user.");
+        }
+      }
+
+      // ✅ Load total users (optional API)
+      async function loadTotalUsers() {
+        try {
+          const response = await fetch("/api/users/count", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+          const data = await response.json();
+          document.getElementById(
+            "totalUsers"
+          ).textContent = `Total Users: ${data.count}`;
+        } catch (err) {
+          console.warn("Could not fetch user count");
+        }
+      }
+
+      // Load default
+      document.addEventListener("DOMContentLoaded", () => {
+        loadTotalUsers();
+        see("pending"); // default: show pending issues
+      });
+    </script>
+  </body>
+</html>

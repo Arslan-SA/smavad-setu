@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Samvad Setu | Civic Issues</title>
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+
+  <body>
+    <header class="topbar">
+      <div class="logo">🌍 Samvad Setu</div>
+      <div class="nav-actions">
+        <button onclick="location.href='/registration'">
+          Login / Register
+        </button>
+      </div>
+    </header>
+
+    <main id="feed">
+      <p style="text-align: center">Loading accepted issues...</p>
+    </main>
+
+    <script>
+      async function loadFeed() {
+        const feed = document.getElementById("feed");
+        try {
+          const res = await fetch("/api/issues/accepted");
+          const data = await res.json();
+
+          feed.innerHTML = "";
+          if (!data.length) {
+            feed.innerHTML = "<p style='text-align:center;'>No issues yet.</p>";
+            return;
+          }
+
+          data.forEach((issue) => {
+            const card = document.createElement("div");
+            card.className = "card";
+            card.innerHTML = `
+            <div class="issue">
+              <img src="${issue.photo}">
+              <div class="issue-content">
+                <h3>${issue.issue}</h3>
+                <div class="meta">
+                  ${issue.category} • ${issue.location} • ${issue.username}
+                </div>
+                <div class="description">${issue.description}</div>
+              </div>
+            </div>
+          `;
+            feed.appendChild(card);
+          });
+        } catch {
+          feed.innerHTML = "<p style='text-align:center;'>Failed to load.</p>";
+        }
+      }
+
+      loadFeed();
+    </script>
+  </body>
+</html>
